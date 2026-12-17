@@ -1,0 +1,46 @@
+# Python & Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*secret*
+*token*
+*credentials*
+
+# Raw Datasets & Backups (Excluded from Public Repo)
+raw/
+*.csv
+*.parquet
+snapshot_*/
+manifest.json
+SHA256SUMS.txt
+
+# Power BI Files with Imported Data / Unreviewed Binaries
+*.pbix
+*.pbit
+
+# Local Private Recovery & Reference Kits
+local/
+reference/
+export_oauth.py
+AdventureWorks_Handover.pdf
+START_HERE.md
+
+# IDE & OS Artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.log

@@ -1,0 +1,8 @@
+# Core Lakehouse & Data Processing (Databricks Serverless Runtime provides PySpark & Delta Lake)
+pyspark>=3.5.0
+delta-spark>=3.1.0
+
+# Optional Local / BI Export & Verification Dependencies
+databricks-sql-connector[pyarrow]>=3.0.0
+pyarrow>=15.0.0
+pyyaml>=6.0.1

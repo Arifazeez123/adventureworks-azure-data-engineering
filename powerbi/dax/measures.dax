@@ -1,0 +1,145 @@
+// ============================================================================
+// AdventureWorks Power BI Semantic Model - Reference DAX Measures
+// ============================================================================
+// IMPORTANT NOTE:
+// The backed-up local PBIX checkpoint (AdventureWorks_Analytics.pbix) contains
+// the 6 imported Gold tables before the final visual pages were saved, and
+// does not expose plain-text measure definitions. The DAX expressions below
+// are newly documented reference definitions aligned with the validated metrics
+// and formulas recorded in AdventureWorks_Handover.pdf and the 5-page Power BI
+// report outputs.
+//
+// Financial Note:
+// - Revenue, Cost, and Gross Profit are computed using catalog ProductPrice
+//   and ProductCost stored on fact_sales.
+// - Estimated Return Value is computed using catalog ProductPrice on
+//   fact_returns (returns lack customer keys and original order references).
+// ============================================================================
+
+
+// ----------------------------------------------------------------------------
+// 1. Sales & Profitability Measures (Validated Totals)
+// ----------------------------------------------------------------------------
+
+Total Revenue =
+SUM( fact_sales[SalesAmount] )
+// Validated result: $24,914,586.82
+
+Total Cost =
+SUM( fact_sales[TotalCost] )
+// Validated result: $14,456,871.39
+
+Gross Profit =
+SUM( fact_sales[GrossProfit] )
+// Validated result: $10,457,715.43
+
+Profit Margin =
+DIVIDE( [Gross Profit], [Total Revenue] )
+// Validated result: 41.97%
+
+Total Orders =
+DISTINCTCOUNT( fact_sales[OrderNumber] )
+// Validated result: 25,164
+
+Total Order Lines =
+COUNTROWS( fact_sales )
+// Validated result: 56,046
+
+Total Units Sold =
+SUM( fact_sales[OrderQuantity] )
+// Validated result: 84,174
+
+Average Selling Price =
+DIVIDE( [Total Revenue], [Total Units Sold] )
+// Validated result (Product Analysis page): $295.99
+
+Profit Per Unit =
+DIVIDE( [Gross Profit], [Total Units Sold] )
+// Validated result (Product Analysis page): $124.24
+
+
+// ----------------------------------------------------------------------------
+// 2. Time Intelligence Measures (Requires dim_date[Date] marked as Date table)
+// ----------------------------------------------------------------------------
+
+Revenue Previous Year =
+CALCULATE(
+    [Total Revenue],
+    SAMEPERIODLASTYEAR( dim_date[Date] )
+)
+
+Return Rate PY =
+CALCULATE(
+    [Return Rate],
+    SAMEPERIODLASTYEAR( dim_date[Date] )
+)
+
+
+// ----------------------------------------------------------------------------
+// 3. Product Coverage Measures
+// ----------------------------------------------------------------------------
+
+Total Products =
+COUNTROWS( dim_product )
+// Validated result: 293
+
+Products Sold =
+DISTINCTCOUNT( fact_sales[ProductKey] )
+// Validated result: 130
+
+
+// ----------------------------------------------------------------------------
+// 4. Customer Behaviour Measures
+//    Note: Uses CustomerKey (business key) or CustomerSK depending on whether
+//    analysis tracks unique natural customers across SCD Type 2 versions.
+// ----------------------------------------------------------------------------
+
+Active Customers =
+DISTINCTCOUNT( dim_customer[CustomerKey] )
+// Validated when filtered through fact_sales context: 17,416
+
+Repeat Customers =
+COUNTROWS(
+    FILTER(
+        VALUES( dim_customer[CustomerKey] ),
+        [Total Orders] > 1
+    )
+)
+// Validated result: 6K (~5,857)
+
+Repeat Customer Rate =
+DIVIDE( [Repeat Customers], [Active Customers] )
+// Validated result: 33.63%
+
+Revenue per Customer =
+DIVIDE( [Total Revenue], [Active Customers] )
+// Validated result: $1.43K ($1,430.56)
+
+Orders per Customer =
+DIVIDE( [Total Orders], [Active Customers] )
+// Validated result: 1.44
+
+
+// ----------------------------------------------------------------------------
+// 5. Returns Analysis Measures (Estimated via Catalog ProductPrice)
+// ----------------------------------------------------------------------------
+
+Total Units Returned =
+SUM( fact_returns[ReturnQuantity] )
+// Validated result: 1,828
+
+Return Rate =
+DIVIDE( [Total Units Returned], [Total Units Sold] )
+// Validated result: 2.17%
+
+Products Returned =
+DISTINCTCOUNT( fact_returns[ProductKey] )
+// Validated result: 124
+
+Estimated Return Value =
+SUM( fact_returns[EstimatedReturnAmount] )
+// Validated result: $765,277.84 (765.28K)
+
+Net Units =
+[Total Units Sold] - [Total Units Returned]
+// Validated result: 82,346

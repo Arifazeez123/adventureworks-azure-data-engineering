@@ -1,0 +1,50 @@
+resources:
+  jobs:
+    AdventureWorks_End_To_End_Pipeline:
+      name: AdventureWorks_End_To_End_Pipeline
+      tasks:
+        - task_key: 01_Bronze_Refresh
+          notebook_task:
+            notebook_path: /Workspace/AdventureWorks_Automation/01_Bronze_Refresh
+            source: WORKSPACE
+          environment_key: Default
+        - task_key: 02_Silver_Refresh
+          depends_on:
+            - task_key: 01_Bronze_Refresh
+          notebook_task:
+            notebook_path: /Workspace/AdventureWorks_Automation/02_Silver_Refresh
+            source: WORKSPACE
+          environment_key: Default
+        - task_key: 03_Gold_Dimensions
+          depends_on:
+            - task_key: 02_Silver_Refresh
+          notebook_task:
+            notebook_path: /Workspace/AdventureWorks_Automation/03_Gold_Dimensions
+            source: WORKSPACE
+          environment_key: Default
+        - task_key: 04_Gold_Facts
+          depends_on:
+            - task_key: 03_Gold_Dimensions
+          notebook_task:
+            notebook_path: /Workspace/AdventureWorks_Automation/04_Gold_Facts
+            source: WORKSPACE
+          environment_key: Default
+        - task_key: 05_Gold_Validation
+          depends_on:
+            - task_key: 04_Gold_Facts
+          notebook_task:
+            notebook_path: /Workspace/AdventureWorks_Automation/05_Gold_Validation
+            source: WORKSPACE
+          environment_key: Default
+      queue:
+        enabled: true
+      parameters:
+        - name: mode
+          default: preview
+        - name: run_id
+          default: "{{job.run_id}}"
+      environments:
+        - environment_key: Default
+          spec:
+            environment_version: "6"
+      performance_target: STANDARD
